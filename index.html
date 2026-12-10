@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,7 +7,7 @@
 <title>REEMVERSE | A Secret World Made for Reem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -97,33 +96,15 @@ button { touch-action:manipulation; }
 }
 
 /* خلفية كل صفحة */
-#sec-1 {
-    background-image:url("https://i.postimg.cc/9rkJf810/d87a756e52b54348ae7fa88545313fe9.jpg");
-}
-#sec-2 {
-    background-image:url("https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg");
-}
-#sec-3 {
-    background-image:url("https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg");
-}
-#sec-4 {
-    background-image:url("https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg");
-}
-#sec-5 {
-    background-image:url("https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg");
-}
-#sec-6 {
-    background-image:url("https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg");
-}
-#sec-7 {
-    background-image:url("https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg");
-}
-#sec-8 {
-    background-image:url("https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg");
-}
-#sec-9 {
-    background-image:url("https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg");
-}
+#sec-1 { background-image:url("https://i.postimg.cc/9rkJf810/d87a756e52b54348ae7fa88545313fe9.jpg"); }
+#sec-2 { background-image:url("https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg"); }
+#sec-3 { background-image:url("https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg"); }
+#sec-4 { background-image:url("https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg"); }
+#sec-5 { background-image:url("https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg"); }
+#sec-6 { background-image:url("https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg"); }
+#sec-7 { background-image:url("https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg"); }
+#sec-8 { background-image:url("https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg"); }
+#sec-9 { background-image:url("https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg"); }
 
 .glass-card {
     width:100%;
@@ -132,22 +113,19 @@ button { touch-action:manipulation; }
     max-height:82svh;
     max-height:82dvh;
     overflow-y:auto;
+    overscroll-behavior: contain;
     padding:32px 23px;
     text-align:center;
     position:relative;
     z-index:2;
     border:1px solid rgba(232,213,163,.42);
     border-radius:28px;
-
-    /* الكارت شفاف أكثر حتى تظهر الصورة خلفه */
     background:rgba(16,10,30,.18);
     backdrop-filter:blur(1px);
     -webkit-backdrop-filter:blur(1px);
-
     box-shadow:
         0 15px 50px rgba(0,0,0,.18),
         inset 0 0 25px rgba(243,166,200,.04);
-
     opacity:0;
     transform:translateY(28px) scale(.98);
     transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
@@ -348,6 +326,58 @@ p {
     backdrop-filter:blur(6px);
 }
 
+/* ===== زر الموسيقى ===== */
+.music-btn {
+    position: fixed;
+    top: 13px;
+    right: 13px;
+    z-index: 101;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(232,213,163,.45);
+    border-radius: 50%;
+    background: rgba(10,5,20,.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--gold);
+    cursor: pointer;
+    transition: transform .22s ease, box-shadow .22s ease, color .22s ease;
+    touch-action: manipulation;
+}
+.music-btn:active { transform: scale(.92); }
+.music-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.music-btn.playing {
+    color: var(--pink);
+    box-shadow: 0 0 16px rgba(243,166,200,.45);
+}
+.eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+}
+.eq i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    background: currentColor;
+    border-radius: 2px;
+    transform-origin: bottom;
+    transform: scaleY(.28);
+    transition: transform .3s ease;
+}
+.music-btn.playing .eq i { animation: eqBar .9s ease-in-out infinite; }
+.music-btn.playing .eq i:nth-child(2) { animation-delay: .18s; }
+.music-btn.playing .eq i:nth-child(3) { animation-delay: .36s; }
+.music-btn.playing .eq i:nth-child(4) { animation-delay: .54s; }
+@keyframes eqBar {
+    0%, 100% { transform: scaleY(.25); }
+    50%      { transform: scaleY(1); }
+}
+
 .floating-hearts {
     position:fixed;
     inset:0;
@@ -418,13 +448,26 @@ p {
         animation-iteration-count:1 !important;
         transition-duration:.01ms !important;
     }
+    .music-btn.playing .eq i { animation: none; transform: scaleY(.7); }
 }
 </style>
 </head>
 
 <body>
+
+<!-- الأغنية -->
+<audio id="bg-music" loop preload="auto" playsinline>
+    <source src="https://files.catbox.moe/zjpkuq.mp3" type="audio/mpeg">
+</audio>
+
 <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
 <div class="page-number" id="page-number">01 / 09</div>
+
+<!-- زر الموسيقى -->
+<button class="music-btn" id="music-btn" aria-label="تشغيل الموسيقى" aria-pressed="false">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+
 <div class="floating-hearts" id="hearts" aria-hidden="true"></div>
 
 <div class="scroll-container" id="scroll-container">
@@ -710,7 +753,7 @@ window.addEventListener("load",() => {
 
     const saved = Number(safeStorageGet("reemversePage"));
     if (saved >= 1 && saved <= sections.length) {
-        container.scrollTop = sections[saved - 1].offsetTop;
+        container.scrollTop = sections[saved - 1].offsetTop - container.offsetTop;
         updatePage(saved - 1);
     } else {
         container.scrollTop = 0;
@@ -725,6 +768,7 @@ window.addEventListener("load",() => {
 
 function restartJourney() {
     safeStorageRemove("reemversePage");
+    resetInteractions();
     container.scrollTo({top:0,behavior:"smooth"});
     updatePage(0);
 }
@@ -856,6 +900,53 @@ function openBoxKey(event,element,reward) {
     }
 }
 
+/* إعادة تصفير الألغاز عند عيش الرحلة من البداية */
+function resetInteractions() {
+    // 1) قصر النجوم
+    runesActivated = 0;
+    document.querySelectorAll("#runes-container .rune").forEach(r => r.classList.remove("active"));
+    document.getElementById("btn-sec-2").disabled = true;
+
+    // 2) حديقة الذكريات
+    document.querySelectorAll("#stars-container .hidden-star").forEach(s => {
+        s.classList.remove("active");
+        s.removeAttribute("aria-pressed");
+    });
+    document.getElementById("stars-count").textContent = "النجوم المكتشفة: 0 من 5";
+    document.getElementById("btn-sec-3").disabled = true;
+
+    // 3) بحيرة الأمنيات
+    document.querySelectorAll("#sec-4 .choice-btn").forEach(b => {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("wish-message").textContent = "";
+    document.getElementById("btn-sec-4").disabled = true;
+
+    // 4) غرفة الأسرار
+    document.querySelectorAll("#sec-5 .choice-btn").forEach(b => {
+        b.disabled = false;
+        b.classList.remove("selected");
+    });
+    const riddle = document.getElementById("riddle-message");
+    riddle.textContent = "";
+    riddle.style.color = "";
+    document.getElementById("btn-sec-5").disabled = true;
+
+    // 5) جزيرة المفاجأة
+    boxWasOpened = false;
+    ["🎁", "📦", "🎀"].forEach((icon, i) => {
+        const box = document.querySelectorAll("#sec-6 .rune")[i];
+        box.textContent = icon;
+        box.classList.remove("active");
+        box.style.pointerEvents = "";
+        box.style.opacity = "";
+        box.removeAttribute("aria-disabled");
+    });
+    document.getElementById("box-message").textContent = "";
+    document.getElementById("btn-sec-6").disabled = true;
+}
+
 /* القلوب المتحركة */
 function createHeart() {
     if (document.hidden || heartsBox.childElementCount >= 14) return;
@@ -880,6 +971,73 @@ const reduceMotion = window.matchMedia &&
 if (!reduceMotion) {
     setInterval(createHeart,1500);
 }
+
+/* ===== الموسيقى ===== */
+const music = document.getElementById("bg-music");
+const musicBtn = document.getElementById("music-btn");
+const MUSIC_VOLUME = 0.45; // مستوى الصوت (من 0 لـ 1)
+let musicStarted = false;
+
+function setMusicUI(playing) {
+    musicBtn.classList.toggle("playing", playing);
+    musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    musicBtn.setAttribute("aria-label", playing ? "إيقاف الموسيقى" : "تشغيل الموسيقى");
+}
+
+function fadeTo(target, ms = 1400) {
+    const from = music.volume;
+    const start = performance.now();
+    const step = now => {
+        const t = Math.min((now - start) / ms, 1);
+        music.volume = Math.max(0, Math.min(1, from + (target - from) * t));
+        if (t < 1 && !music.paused) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+}
+
+function removeKick() {
+    ["pointerdown", "keydown", "touchstart"].forEach(evt =>
+        window.removeEventListener(evt, kick)
+    );
+}
+
+function kick() {
+    if (!music.paused) { removeKick(); return; }
+    startMusic();
+}
+
+async function startMusic() {
+    if (musicStarted) return;
+    try {
+        music.volume = 0;
+        await music.play();
+        musicStarted = true;
+        setMusicUI(true);
+        fadeTo(MUSIC_VOLUME);
+        removeKick();
+    } catch (error) {
+        // المتصفح منع التشغيل التلقائي - سننتظر أول تفاعل
+    }
+}
+
+function pauseMusic() {
+    music.pause();
+    setMusicUI(false);
+}
+
+musicBtn.addEventListener("click", () => {
+    if (music.paused) startMusic();
+    else pauseMusic();
+});
+
+music.addEventListener("play",  () => setMusicUI(true));
+music.addEventListener("pause", () => setMusicUI(false));
+
+// محاولة تشغيل الأغنية عند أول لمسة
+startMusic();
+["pointerdown", "keydown", "touchstart"].forEach(evt =>
+    window.addEventListener(evt, kick, { passive: true })
+);
 </script>
 </body>
 </html>
