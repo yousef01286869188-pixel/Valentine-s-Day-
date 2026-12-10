@@ -4,173 +4,135 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>REEMVERSE | A World Made For Reem</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --midnight-purple: #100D20;
-            --royal-violet: #25153C;
+            --midnight: #0a0514;
             --rose-pink: #F3A6C8;
-            --champagne-gold: #E8D5A3;
+            --gold: #E8D5A3;
+            --glass-bg: rgba(10, 5, 20, 0.65); /* شفافية عشان الصورة تبان */
         }
 
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            margin: 0; padding: 0; box-sizing: border-box;
+            user-select: none; -webkit-tap-highlight-color: transparent;
         }
 
+        /* إعدادات السحب (Scroll Snapping) */
         html, body {
-            width: 100%;
-            min-height: 100%;
-            overflow: hidden;
-            background-color: #000;
-        }
-
-        body {
-            color: #fff;
+            width: 100%; height: 100%;
+            overflow: hidden; /* إخفاء السكرول الأساسي */
+            background-color: var(--midnight);
             font-family: 'Cairo', sans-serif;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            transition: background-color 1s ease, background-image 1s ease-in-out;
+            color: #fff;
         }
 
-        /* تأثير النجوم */
-        #particles {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            background-image: radial-gradient(var(--champagne-gold) 1px, transparent 1px);
-            background-size: 60px 60px;
-            opacity: 0.15;
-            animation: drift 30s linear infinite;
+        .scroll-container {
+            width: 100%; height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory; /* تفعيل السحب بين الصفحات */
+            scroll-behavior: smooth;
+        }
+
+        /* تصميم كل صفحة (عالم مستقل) */
+        .section {
+            width: 100%; height: 100vh;
+            scroll-snap-align: start; /* كل صفحة تاخد الشاشة كاملة */
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            position: relative;
+            background-size: cover; background-position: center;
+            background-repeat: no-repeat;
+            padding: 20px;
+        }
+
+        /* طبقة تعتيم خفيفة جداً عشان الكلام يبان من غير ما نغبش الصورة */
+        .section::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(10,5,20,0.1) 0%, rgba(10,5,20,0.6) 100%);
             z-index: 1;
         }
 
-        @keyframes drift {
-            from { transform: translateY(0); }
-            to { transform: translateY(-100px); }
-        }
-
-        /* شريط التقدم */
-        .progress-bar {
-            position: fixed;
-            top: 0; left: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--rose-pink), var(--champagne-gold));
-            width: 0%;
-            z-index: 100;
-            transition: width 0.8s ease;
-            box-shadow: 0 0 10px var(--champagne-gold);
-        }
-
-        /* إعدادات الصفحات */
-        .page {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.8s ease;
-            z-index: 10;
-        }
-
-        .page.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        /* ==========================================
-           السحر كله هنا: صندوق شفاف جداً بدون أي غبش
-           ========================================== */
-        .glass-box {
-            /* لون داكن جداً بشفافية عالية عشان الصورة تبان */
-            background: rgba(10, 5, 20, 0.45); 
-            /* شيلنا الغبش تماماً */
-            backdrop-filter: none !important; 
-            -webkit-backdrop-filter: none !important;
-            
+        /* الصندوق الزجاجي الأنيق */
+        .glass-card {
+            background: var(--glass-bg);
             border: 1px solid rgba(232, 213, 163, 0.4);
-            border-radius: 20px;
-            width: 100%;
+            border-radius: 25px;
+            padding: 35px 25px;
             max-width: 650px;
-            max-height: 90vh;
-            overflow-y: auto;
-            padding: 30px 20px;
-            margin: auto;
+            width: 100%;
             text-align: center;
-            /* ظل خارجي للصندوق */
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px); /* غبش خفيف جداً للصندوق نفسه فقط */
+            -webkit-backdrop-filter: blur(8px);
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .glass-box::-webkit-scrollbar { width: 5px; }
-        .glass-box::-webkit-scrollbar-thumb { background: var(--rose-pink); border-radius: 10px; }
+        /* إخفاء شريط السكرول للصندوق */
+        .glass-card::-webkit-scrollbar { width: 4px; }
+        .glass-card::-webkit-scrollbar-thumb { background: var(--rose-pink); border-radius: 10px; }
 
-        .page.active .glass-box {
-            animation: fadeInUp 1s ease forwards;
+        /* تأثير الظهور عند السحب */
+        .section.active .glass-card {
+            transform: translateY(0);
+            opacity: 1;
         }
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(25px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* النصوص: ظل قوي جداً عشان تبان فوق الصورة */
-        .glass-box h2 {
+        /* النصوص */
+        h2 {
             font-family: 'Playfair Display', serif;
-            color: var(--champagne-gold);
-            font-size: clamp(1.4rem, 6vw, 2rem);
+            color: var(--gold);
+            font-size: clamp(1.6rem, 6vw, 2.4rem);
             margin-bottom: 10px;
-            /* ظل قوي وحاد جداً */
-            text-shadow: 0px 2px 4px rgba(0, 0, 0, 1), 0px 4px 10px rgba(0, 0, 0, 1), 0px 0px 20px rgba(0, 0, 0, 0.8);
+            text-shadow: 0 0 15px rgba(232, 213, 163, 0.4);
         }
 
-        .glass-box h3 {
+        .subtitle {
             color: var(--rose-pink);
-            font-size: clamp(1.1rem, 4vw, 1.3rem);
-            margin-bottom: 15px;
-            text-shadow: 0px 2px 4px rgba(0, 0, 0, 1), 0px 4px 10px rgba(0, 0, 0, 1);
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
         }
 
-        .glass-box p {
-            color: #ffffff;
-            font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+        p {
+            font-size: clamp(1rem, 4vw, 1.15rem);
             line-height: 1.9;
             margin-bottom: 15px;
-            font-weight: 700; /* خط عريض عشان يبان */
-            text-shadow: 0px 2px 4px rgba(0, 0, 0, 1), 0px 4px 10px rgba(0, 0, 0, 1);
+            font-weight: 400;
+            color: #f0f0f0;
         }
 
         .highlight {
-            color: var(--champagne-gold);
-            font-weight: 900; /* أعرض حاجة */
-            font-size: 1.2rem;
+            color: var(--gold);
+            font-weight: 900;
+            font-size: 1.3rem;
+            text-shadow: 0 0 10px rgba(232, 213, 163, 0.5);
         }
 
         /* الأزرار */
         .btn {
-            background: linear-gradient(45deg, rgba(37, 21, 60, 0.95), rgba(243, 166, 200, 0.95));
+            background: linear-gradient(45deg, rgba(37, 21, 60, 1), rgba(243, 166, 200, 0.9));
             color: #fff;
-            border: 2px solid var(--champagne-gold);
-            padding: 12px 20px;
+            border: 2px solid var(--gold);
+            padding: 12px 25px;
             border-radius: 30px;
             font-family: 'Cairo', sans-serif;
             font-size: 1.1rem;
             font-weight: 900;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
-            width: 100%;
-            max-width: 320px;
-            min-height: 48px;
-            margin: 15px auto 0;
+            box-shadow: 0 5px 15px rgba(243, 166, 200, 0.3);
+            width: 100%; max-width: 300px;
+            margin: 20px auto 0;
             display: block;
-            text-shadow: 0px 1px 3px rgba(0,0,0,0.8);
         }
 
         .btn:hover:not(:disabled) {
@@ -179,332 +141,330 @@
         }
 
         .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            filter: grayscale(1);
+            opacity: 0.5; cursor: not-allowed; filter: grayscale(1);
         }
 
-        /* التفاعلات */
+        /* الألغاز والتفاعلات */
         .interactive-area {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin: 20px 0;
+            display: flex; justify-content: center; flex-wrap: wrap;
+            gap: 15px; margin: 20px 0;
         }
 
         .rune, .hidden-star {
-            font-size: 2.5rem;
-            cursor: pointer;
+            font-size: 2.8rem; cursor: pointer;
             transition: all 0.3s ease;
-            filter: drop-shadow(0 0 10px rgba(0,0,0,0.9));
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.8));
         }
 
         .rune.active, .hidden-star.active {
-            filter: drop-shadow(0 0 20px var(--rose-pink)) drop-shadow(0 0 10px #000);
+            filter: drop-shadow(0 0 20px var(--rose-pink));
             transform: scale(1.2);
         }
 
-        .hidden-star { opacity: 0.3; }
+        .hidden-star { opacity: 0.2; }
         .hidden-star.active { opacity: 1; }
 
         .choice-btn {
-            background: rgba(10, 5, 20, 0.8);
+            background: rgba(37, 21, 60, 0.9);
             border: 1px solid var(--rose-pink);
-            color: #fff;
-            padding: 12px;
-            border-radius: 15px;
-            cursor: pointer;
+            color: #fff; padding: 12px;
+            border-radius: 15px; cursor: pointer;
             font-family: 'Cairo', sans-serif;
-            font-size: 1rem;
-            font-weight: bold;
-            transition: all 0.3s;
-            flex: 1;
-            min-width: 100px;
-            text-shadow: 0 1px 3px rgba(0,0,0,1);
+            font-size: 1rem; font-weight: bold;
+            transition: all 0.3s; flex: 1; min-width: 120px;
         }
-        .choice-btn:hover { background: var(--rose-pink); color: var(--midnight-purple); }
+        .choice-btn:hover { background: var(--rose-pink); color: var(--midnight); }
 
-        .signature {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.5rem;
-            color: var(--champagne-gold);
-            margin-top: 20px;
-            display: block;
-            letter-spacing: 3px;
-            text-shadow: 0px 2px 5px rgba(0,0,0,1);
-        }
-
+        /* تأثيرات مضيئة */
         .glow-text {
-            animation: glow 2s ease-in-out infinite alternate;
-            font-size: clamp(2rem, 8vw, 2.5rem);
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
             color: var(--rose-pink);
-            font-weight: 900;
-            display: block;
-            margin: 15px 0;
-            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+            text-shadow: 0 0 20px var(--rose-pink), 0 0 40px var(--rose-pink);
+            margin: 20px 0;
+            animation: pulse 2s infinite alternate;
         }
 
-        @keyframes glow {
-            from { text-shadow: 0 0 10px #fff, 0 0 20px var(--rose-pink), 0 0 5px #000; }
-            to { text-shadow: 0 0 20px #fff, 0 0 40px var(--rose-pink), 0 0 60px var(--champagne-gold), 0 0 5px #000; }
+        @keyframes pulse {
+            from { opacity: 0.8; text-shadow: 0 0 10px var(--rose-pink); }
+            to { opacity: 1; text-shadow: 0 0 30px var(--rose-pink), 0 0 50px var(--gold); }
         }
+
+        /* القلوب والنجوم المتحركة في الخلفية */
+        .floating-hearts {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            overflow: hidden;
+        }
+        .heart {
+            position: absolute; bottom: -20px;
+            color: var(--rose-pink); font-size: 1.5rem;
+            opacity: 0; animation: floatUp 8s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        /* مؤشر السحب لأسفل */
+        .scroll-indicator {
+            position: absolute; bottom: 20px; left: 50%;
+            transform: translateX(-50%); z-index: 10;
+            color: var(--gold); font-size: 1.5rem;
+            animation: bounce 2s infinite;
+            opacity: 0.7; pointer-events: none;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
     </style>
 </head>
 <body>
 
-    <div class="progress-bar" id="progress-bar"></div>
-    <div id="particles"></div>
+    <!-- القلوب المتحركة -->
+    <div class="floating-hearts" id="hearts-container"></div>
 
-    <!-- الصفحة 1 -->
-    <div class="page active" id="page-1">
-        <div class="glass-box">
-            <h2>REEMVERSE</h2>
-            <h3>A WORLD MADE WITH LOVE, JUST FOR YOU</h3>
-            <p>في مكان بعيد عن ضجيج العالم...<br>حيث تلمع النجوم، وتُحكى الحكايات بطريقة مختلفة،<br>يوجد عالم صغير لا يشبه أي عالم آخر.</p>
-            <p>عالم صُمم ليكون مليئًا بالجمال، والأسرار، والتفاصيل الصغيرة التي تستحق أن تُكتشف.</p>
-            <p>لكن هذا العالم لا يفتح أبوابه لأي شخص...<br>لقد كان ينتظر شخصًا واحدًا فقط.</p>
-            <p class="highlight" style="font-size: 1.5rem; margin: 20px 0;">ريم...</p>
-            <p>هل أنتِ مستعدة لاكتشاف عالمكِ الخاص؟<br>كل حكاية جميلة تبدأ بخطوة... وهذه خطوتكِ الأولى.</p>
-            <button class="btn" onclick="nextPage(1)">ابدئي حكايتكِ ✨</button>
-        </div>
-    </div>
+    <div class="scroll-container" id="scroll-container">
 
-    <!-- الصفحة 2 -->
-    <div class="page" id="page-2">
-        <div class="glass-box">
-            <h2>STAR PALACE — قصر النجوم</h2>
-            <p>مرحبًا بكِ في قصر النجوم، أول محطة في رحلتكِ.</p>
-            <p>انظري حولكِ جيدًا...<br>كل نجمة هنا تحمل حكاية، وكل ضوء يخفي رسالة صغيرة.</p>
-            <p>يقولون إن النجوم لا تضيء السماء عبثًا، بل إن بعضها يختار أن يلمع لشخص يستحق أن يرى جماله.</p>
-            <p>وفي هذا القصر ثلاث نجوم تنتظر لمستكِ لتضيء الطريق.<br>اجمعي الرموز الثلاثة، وافتحي أبواب القصر.</p>
-            <p>وتذكري: أحيانًا تكون أجمل الأشياء مخفية خلف أبواب لا نفتحها إلا بالصبر.</p>
-            
-            <div class="interactive-area" id="runes-container">
-                <span class="rune" onclick="activateRune(this)">🔮</span>
-                <span class="rune" onclick="activateRune(this)">⭐</span>
-                <span class="rune" onclick="activateRune(this)">🌟</span>
+        <!-- 1: البداية -->
+        <section class="section active" id="sec-1" style="background-image: url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg');">
+            <div class="glass-card">
+                <h2>A WORLD MADE WITH LOVE</h2>
+                <div class="subtitle">JUST FOR YOU</div>
+                <p>في مكان بعيد عن ضجيج العالم...<br>حيث تلمع النجوم، وتُحكى الحكايات بطريقة مختلفة،<br>يوجد عالم صغير لا يشبه أي عالم آخر.</p>
+                <p>عالم صُمم ليكون مليئًا بالجمال، والأسرار، والتفاصيل الصغيرة التي تستحق أن تُكتشف.</p>
+                <p>لكن هذا العالم لا يفتح أبوابه لأي شخص...<br>لقد كان ينتظر شخصًا واحدًا فقط.</p>
+                <p class="highlight" style="font-size: 1.8rem; margin: 20px 0;">ريم...</p>
+                <p>هل أنتِ مستعدة لاكتشاف عالمكِ الخاص؟<br>كل حكاية جميلة تبدأ بخطوة... وهذه خطوتكِ الأولى.</p>
+                <button class="btn" onclick="scrollToSection(2)">ابدئي حكايتكِ ✨</button>
             </div>
-            
-            <button class="btn" id="btn-page-2" onclick="nextPage(2)" disabled>أضيئي نجوم القصر ⭐</button>
-        </div>
-    </div>
+            <div class="scroll-indicator">▼</div>
+        </section>
 
-    <!-- الصفحة 3 -->
-    <div class="page" id="page-3">
-        <div class="glass-box">
-            <h2>MEMORIES GARDEN — حديقة الذكريات</h2>
-            <p>وصلتِ الآن إلى حديقة الذكريات...</p>
-            <p>مكان تنمو فيه الورود بدلًا من الكلمات، وتضيء فيه الفوانيس كأنها تحتفظ بلحظات لا يريد القلب نسيانها.</p>
-            <p>هناك تفاصيل صغيرة قد تبدو عادية للآخرين، لكنها تصبح جميلة جدًا عندما ترتبط بشخص مميز.<br>فالاهتمام ليس دائمًا هدايا كبيرة... أحيانًا يكون في كلمة لطيفة، وسؤال بسيط، وابتسامة تأتي في وقتها.</p>
-            <p>في هذه الحديقة خمس نجوم اختبأت بين الورود.<br>ابحثي عنها واحدة تلو الأخرى، واجمعيها لتكتشفي الرسالة التي تنتظركِ.</p>
-            <p>فبعض الذكريات لا تحتاج إلى صور كي تبقى في القلب.</p>
-            
-            <div class="interactive-area" id="stars-container"></div>
-            
-            <button class="btn" id="btn-page-3" onclick="nextPage(3)" disabled>اكتشفي نجوم الذكريات 🌹</button>
-        </div>
-    </div>
-
-    <!-- الصفحة 4 -->
-    <div class="page" id="page-4">
-        <div class="glass-box">
-            <h2>WISHES LAKE — بحيرة الأمنيات</h2>
-            <p>توقفي قليلًا...</p>
-            <p>أمامكِ بحيرة هادئة، تعكس ضوء القمر وكأن السماء قررت أن تستريح فوق سطح الماء.</p>
-            <p>يقال إن لكل إنسان أمنية يتمنى أن تتحقق، وحلمًا يحتفظ به حتى يأتي الوقت المناسب.</p>
-            <p>هنا ثلاث نجمات، وكل نجمة تحمل معنى مختلفًا:<br>
-            <span class="highlight">نجمة الأمل:</span> لكل بداية جميلة وطريق مليء بالنجاح.<br>
-            <span class="highlight">نجمة الحب:</span> للمشاعر الصادقة واللحظات التي تجعل الأيام أجمل.<br>
-            <span class="highlight">نجمة السلام:</span> لقلب مطمئن وأيام مليئة بالراحة والسعادة.</p>
-            <p>اختاري النجمة الأقرب إلى قلبكِ...<br>فربما لا تكون الهدية الحقيقية هي ما تحصلين عليه، بل المعنى الجميل الذي تتركه بداخلكِ.</p>
-            
-            <div class="interactive-area">
-                <button class="choice-btn" onclick="makeWish(this, 'الأمل')">نجمة الأمل</button>
-                <button class="choice-btn" onclick="makeWish(this, 'الحب')">نجمة الحب</button>
-                <button class="choice-btn" onclick="makeWish(this, 'السلام')">نجمة السلام</button>
+        <!-- 2: قصر النجوم -->
+        <section class="section" id="sec-2" style="background-image: url('https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg');">
+            <div class="glass-card">
+                <h2>STAR PALACE</h2>
+                <div class="subtitle">قصر النجوم</div>
+                <p>مرحبًا بكِ في أول محطاتكِ.</p>
+                <p>انظري حولكِ جيدًا... كل نجمة هنا تحمل حكاية، وكل ضوء يخفي رسالة صغيرة.</p>
+                <p>يقولون إن النجوم لا تضيء عبثًا، بل تختار أن تلمع لشخص يستحق أن يرى جمالها.</p>
+                <p>في هذا القصر ثلاث نجوم تنتظر لمستكِ لتضيء الطريق.</p>
+                
+                <div class="interactive-area" id="runes-container">
+                    <span class="rune" onclick="activateRune(this)">🔮</span>
+                    <span class="rune" onclick="activateRune(this)">⭐</span>
+                    <span class="rune" onclick="activateRune(this)">🌟</span>
+                </div>
+                
+                <button class="btn" id="btn-sec-2" onclick="scrollToSection(3)" disabled>أضيئي نجوم القصر ⭐</button>
             </div>
-            
-            <button class="btn" id="btn-page-4" onclick="nextPage(4)" disabled>اختاري أمنيتكِ 💎</button>
-        </div>
-    </div>
+        </section>
 
-    <!-- الصفحة 5 -->
-    <div class="page" id="page-5">
-        <div class="glass-box">
-            <h2>SECRET CHAMBER — غرفة الأسرار</h2>
-            <p>لقد وصلتِ إلى غرفة الأسرار...</p>
-            <p>هنا تصبح الحكاية أكثر غموضًا، وتقتربين خطوة أخرى من معرفة الحقيقة.</p>
-            <p>كل شيء في هذا العالم كان مقصودًا:<br>الألوان، والنجوم، والورود، والقصور، وحتى أصغر التفاصيل التي ربما لم تنتبهي إليها.</p>
-            <p>لكن هل تساءلتِ يومًا؟<br>من الذي اختار كل هذه الأماكن؟<br>ومن الذي أراد أن يجعلكِ بطلة هذه الرحلة؟<br>ولماذا صُمم هذا العالم ليكون مختلفًا عن أي مكان آخر؟</p>
-            <p>أمامكِ لغز واحد...<br>حاولي اكتشاف السر الذي اختبأ خلف كل هذه الأبواب.</p>
-            <p>فالجميل في المفاجآت أنها تجعلنا نكتشف أشياء لم نكن نتوقعها.</p>
-            
-            <div class="interactive-area">
-                <button class="choice-btn" onclick="solveRiddle(this, false)">شخص غريب</button>
-                <button class="choice-btn" onclick="solveRiddle(this, true)">يوسف</button>
+        <!-- 3: حديقة الذكريات -->
+        <section class="section" id="sec-3" style="background-image: url('https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg');">
+            <div class="glass-card">
+                <h2>MEMORIES GARDEN</h2>
+                <div class="subtitle">حديقة الذكريات</div>
+                <p>مكان تنمو فيه الورود بدلًا من الكلمات، وتضيء فيه الفوانيس كأنها تحتفظ بلحظات لا يريد القلب نسيانها.</p>
+                <p>هناك تفاصيل صغيرة قد تبدو عادية للآخرين، لكنها تصبح جميلة جدًا عندما ترتبط بشخص مميز.<br>فالاهتمام أحيانًا يكون في كلمة لطيفة، وسؤال بسيط، وابتسامة تأتي في وقتها.</p>
+                <p>خمس نجوم اختبأت بين الورود... ابحثي عنها لتكتشفي الرسالة.</p>
+                
+                <div class="interactive-area" id="stars-container"></div>
+                
+                <button class="btn" id="btn-sec-3" onclick="scrollToSection(4)" disabled>اكتشفي نجوم الذكريات 🌹</button>
             </div>
-            
-            <button class="btn" id="btn-page-5" onclick="nextPage(5)" disabled>اكشفي السر 🗝️</button>
-        </div>
-    </div>
+        </section>
 
-    <!-- الصفحة 6 -->
-    <div class="page" id="page-6">
-        <div class="glass-box">
-            <h2>SURPRISE ISLAND — جزيرة المفاجأة</h2>
-            <p>وصلتِ إلى جزيرة المفاجآت!</p>
-            <p>جزيرة صغيرة وسط عالم واسع، تلمع فيها الأضواء، وتحيط بها النجوم، وفي قلبها ثلاثة صناديق غامضة.</p>
-            <p>كل صندوق يحمل مفاجأة مختلفة، لكن هناك شيئًا واحدًا مؤكدًا...<br>أنكِ اقتربتِ كثيرًا من نهاية الرحلة، وأن ما ينتظركِ خلف البوابة أكبر من مجرد صندوق.</p>
-            <p>اختاري الصندوق الذي يجذب انتباهكِ، وافتحيه لتجدي آخر قطعة تحتاجين إليها.<br>لقد قطعتِ كل هذه المسافة، وبقيت خطوة واحدة فقط قبل اكتشاف الحكاية كاملة.</p>
-            
-            <div class="interactive-area">
-                <span class="rune" onclick="openBox(this)">🎁</span>
-                <span class="rune" onclick="openBox(this)">📦</span>
-                <span class="rune" onclick="openBox(this)">🎁</span>
+        <!-- 4: بحيرة الأمنيات -->
+        <section class="section" id="sec-4" style="background-image: url('https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg');">
+            <div class="glass-card">
+                <h2>WISHES LAKE</h2>
+                <div class="subtitle">بحيرة الأمنيات</div>
+                <p>توقفي قليلًا... أمامكِ بحيرة هادئة، تعكس ضوء القمر وكأن السماء قررت أن تستريح فوق سطح الماء.</p>
+                <p>هنا ثلاث نجمات، وكل نجمة تحمل معنى مختلفًا:<br>
+                <span class="highlight">الأمل:</span> لبداية جميلة وطريق مليء بالنجاح.<br>
+                <span class="highlight">الحب:</span> للمشاعر الصادقة واللحظات التي تجعل الأيام أجمل.<br>
+                <span class="highlight">السلام:</span> لقلب مطمئن وأيام مليئة بالراحة.</p>
+                <p>اختاري النجمة الأقرب إلى قلبكِ... فالمعنى الجميل هو الهدية الحقيقية.</p>
+                
+                <div class="interactive-area">
+                    <button class="choice-btn" onclick="makeWish(this, 'الأمل')">نجمة الأمل</button>
+                    <button class="choice-btn" onclick="makeWish(this, 'الحب')">نجمة الحب</button>
+                    <button class="choice-btn" onclick="makeWish(this, 'السلام')">نجمة السلام</button>
+                </div>
+                
+                <button class="btn" id="btn-sec-4" onclick="scrollToSection(5)" disabled>اختاري أمنيتكِ 💎</button>
             </div>
-            
-            <button class="btn" id="btn-page-6" onclick="nextPage(6)" disabled>افتحي مفاجأتكِ 🎁</button>
-        </div>
-    </div>
+        </section>
 
-    <!-- الصفحة 7 -->
-    <div class="page" id="page-7">
-        <div class="glass-box">
-            <h2>MAGIC WORLD — العالم السحري</h2>
-            <p>أهلًا بكِ في العالم السحري...</p>
-            <p>هنا تجتمع كل الأماكن التي مررتِ بها:<br>قصر النجوم، وحديقة الذكريات، وبحيرة الأمنيات، وغرفة الأسرار، وجزيرة المفاجآت.</p>
-            <p>كل مكان يحمل جزءًا من الحكاية، وكل قطعة جمعتِها كانت تقرّبكِ من الحقيقة.</p>
-            <p>انظري إلى السماء...<br>فالنجوم التي أضاءت طريقكِ أصبحت الآن ترشدكِ إلى البوابة الأخيرة.</p>
-            <p>أنتِ لم تعودي مجرد زائرة في هذا العالم...<br>لقد أصبحتِ جزءًا من حكايته.</p>
-            <p>استخدمي المفتاح الذهبي، واستعدي لمعرفة السر الذي كان ينتظركِ منذ البداية.</p>
-            
-            <button class="btn" onclick="nextPage(7)">افتحي البوابة الأخيرة 👑</button>
-        </div>
-    </div>
+        <!-- 5: غرفة الأسرار -->
+        <section class="section" id="sec-5" style="background-image: url('https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg');">
+            <div class="glass-card">
+                <h2>SECRET CHAMBER</h2>
+                <div class="subtitle">غرفة الأسرار</div>
+                <p>لقد وصلتِ إلى غرفة الأسرار... هنا تصبح الحكاية أكثر غموضًا.</p>
+                <p>كل شيء في هذا العالم كان مقصودًا: الألوان، والنجوم، والورود، وحتى أصغر التفاصيل التي ربما لم تنتبهي إليها.</p>
+                <p>لكن هل تساءلتِ يومًا؟<br>من الذي اختار كل هذه الأماكن؟<br>ومن الذي أراد أن يجعلكِ بطلة هذه الرحلة؟</p>
+                <p>أمامكِ لغز واحد... حاولي اكتشاف السر.</p>
+                
+                <div class="interactive-area">
+                    <button class="choice-btn" onclick="solveRiddle(this, false)">شخص غريب</button>
+                    <button class="choice-btn" onclick="solveRiddle(this, true)">يوسف</button>
+                </div>
+                
+                <button class="btn" id="btn-sec-5" onclick="scrollToSection(6)" disabled>اكشفي السر 🗝️</button>
+            </div>
+        </section>
 
-    <!-- الصفحة 8 -->
-    <div class="page" id="page-8">
-        <div class="glass-box">
-            <h2>THE REVELATION — الحقيقة التي كانت مخفية</h2>
-            <p>ريم...</p>
-            <p>قبل أن تصلي إلى النهاية، هناك شيء أريدكِ أن تعرفيه.</p>
-            <p>كل هذه الأماكن لم تكن مجرد صور جميلة...<br>وكل هذه الألغاز لم تكن مجرد ألعاب...<br>وكل هذه النجوم لم تكن مجرد أضواء.</p>
-            <p>خلف كل تفصيلة كانت هناك فكرة،<br>وخلف كل مكان كان هناك اهتمام،<br>وخلف هذا العالم كله كان هناك شخص أراد أن يصنع لكِ شيئًا مختلفًا.</p>
-            <p>شخص أراد أن تكون لكِ هدية لا تشبه الهدايا المعتادة.</p>
-            <p>والآن انتهى وقت الأسرار...</p>
-            <h1 class="glow-text">أنا يوسف</h1>
-            <p>أنا الشخص الذي صنع هذا العالم من أجلكِ،<br>واختار تفاصيله حتى تكون هذه الرحلة ذكرى جميلة لكِ.</p>
-            <p>ربما لا أستطيع أن أهديكِ عالمًا حقيقيًا بين النجوم...<br>لكنني استطعت أن أصنع لكِ عالمًا صغيرًا،<br>تكونين فيه أنتِ بطلة الحكاية.</p>
-            <p style="font-size: 1.2rem; color: var(--rose-pink); margin-top: 20px;">كل عام وأنتِ بخير يا ريم... وعيد حب سعيد. ❤️</p>
-            <span class="signature">YOUSEF — FOR REEM</span>
-            
-            <button class="btn" style="margin-top: 20px;" onclick="nextPage(8)">افتحي هديتكِ يا ريم ❤️</button>
-        </div>
-    </div>
+        <!-- 6: جزيرة المفاجأة -->
+        <section class="section" id="sec-6" style="background-image: url('https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg');">
+            <div class="glass-card">
+                <h2>SURPRISE ISLAND</h2>
+                <div class="subtitle">جزيرة المفاجأة</div>
+                <p>جزيرة صغيرة وسط عالم واسع، تلمع فيها الأضواء، وفي قلبها ثلاثة صناديق غامضة.</p>
+                <p>كل صندوق يحمل مفاجأة مختلفة، لكن هناك شيئًا واحدًا مؤكدًا...<br>أنكِ اقتربتِ كثيرًا من نهاية الرحلة، وأن ما ينتظركِ خلف البوابة أكبر من مجرد صندوق.</p>
+                <p>اختاري الصندوق الذي يجذب انتباهكِ، وافتحيه لتجدي آخر قطعة تحتاجين إليها.</p>
+                
+                <div class="interactive-area">
+                    <span class="rune" onclick="openBox(this)">🎁</span>
+                    <span class="rune" onclick="openBox(this)">📦</span>
+                    <span class="rune" onclick="openBox(this)">🎁</span>
+                </div>
+                
+                <button class="btn" id="btn-sec-6" onclick="scrollToSection(7)" disabled>افتحي مفاجأتكِ 🎁</button>
+            </div>
+        </section>
 
-    <!-- الصفحة 9 -->
-    <div class="page" id="page-9">
-        <div class="glass-box">
-            <h2>THE GIFT — إلى ريم... في عيد الحب</h2>
-            <p>وصلتِ إلى نهاية الرحلة يا ريم...</p>
-            <p>لكنني أتمنى ألا تكون هذه نهاية الحكاية،<br>بل بداية لذكرى جميلة كلما تذكرتِها ابتسمتِ.</p>
-            <p>في يوم عيد الحب، أردت أن أقدم لكِ شيئًا مختلفًا...<br>لم أرد أن تكون هديتكِ مجرد شيء تفتحينه ثم ينتهي الأمر،<br>أردت أن تعيشي تجربة، وتكتشفي مفاجأة، وتدخلي عالمًا صُنع خصيصًا لكِ.</p>
-            <p>كل نجمة في هذا العالم كانت من أجلكِ،<br>وكل لون اختير بعناية،<br>وكل صفحة كانت خطوة تقرّبكِ من المفاجأة.</p>
-            <p>إلى ريم، صاحبة هذه الحكاية:</p>
-            <p>أتمنى أن تكون أيامكِ جميلة،<br>وأن تجدي في كل يوم سببًا جديدًا للابتسام،<br>وأن تظل أحلامكِ أكبر من السماء التي رأيتها في هذا العالم.</p>
-            <p>شكرًا لأنكِ كنتِ جزءًا من هذه الحكاية.</p>
-            
-            <h2 style="color: var(--rose-pink); font-size: 1.5rem; margin-top: 20px;">HAPPY VALENTINE'S DAY, REEM ❤️</h2>
-            
-            <p style="margin-top: 20px;">With love,<br><span class="signature">YOUSEF</span><br>REEMVERSE 2026</p>
-            
-            <p style="font-size: 1rem; color: var(--champagne-gold); margin-top: 30px; border-top: 1px solid rgba(232, 213, 163, 0.3); padding-top: 20px;">
-                Some gifts are opened.<br>
-                Some memories are kept.<br>
-                And some little worlds are made with love.<br><br>
-                This one was made for you.
-            </p>
-            
-            <button class="btn" onclick="restartGame()" style="margin-top: 20px;">إعادة الرحلة من البداية</button>
-        </div>
+        <!-- 7: العالم السحري -->
+        <section class="section" id="sec-7" style="background-image: url('https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg');">
+            <div class="glass-card">
+                <h2>MAGIC WORLD</h2>
+                <div class="subtitle">العالم السحري</div>
+                <p>هنا تجتمع كل الأماكن التي مررتِ بها:<br>قصر النجوم، وحديقة الذكريات، وبحيرة الأمنيات، وغرفة الأسرار، وجزيرة المفاجآت.</p>
+                <p>كل مكان يحمل جزءًا من الحكاية، وكل قطعة جمعتِها كانت تقرّبكِ من الحقيقة.</p>
+                <p>انظري إلى السماء... فالنجوم التي أضاءت طريقكِ أصبحت الآن ترشدكِ إلى البوابة الأخيرة.</p>
+                <p>أنتِ لم تعودي مجرد زائرة في هذا العالم...<br>لقد أصبحتِ جزءًا من حكايته.</p>
+                
+                <button class="btn" onclick="scrollToSection(8)">افتحي البوابة الأخيرة 👑</button>
+            </div>
+        </section>
+
+        <!-- 8: كشف الحقيقة -->
+        <section class="section" id="sec-8" style="background-image: url('https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg');">
+            <div class="glass-card">
+                <h2>THE REVELATION</h2>
+                <div class="subtitle">الحقيقة التي كانت مخفية</div>
+                <p>ريم... قبل أن تصلي إلى النهاية، هناك شيء أريدكِ أن تعرفيه.</p>
+                <p>كل هذه الأماكن لم تكن مجرد صور جميلة... وكل هذه الألغاز لم تكن مجرد ألعاب... وكل هذه النجوم لم تكن مجرد أضواء.</p>
+                <p>خلف كل تفصيلة كانت هناك فكرة،<br>وخلف كل مكان كان هناك اهتمام،<br>وخلف هذا العالم كله كان هناك شخص أراد أن يصنع لكِ شيئًا مختلفًا.</p>
+                <p>والآن انتهى وقت الأسرار...</p>
+                
+                <h1 class="glow-text">أنا يوسف</h1>
+                
+                <p>أنا الشخص الذي صنع هذا العالم من أجلكِ،<br>واختار تفاصيله حتى تكون هذه الرحلة ذكرى جميلة لكِ.</p>
+                <p>ربما لا أستطيع أن أهديكِ عالمًا حقيقيًا بين النجوم...<br>لكنني استطعت أن أصنع لكِ عالمًا صغيرًا، تكونين فيه أنتِ بطلة الحكاية.</p>
+                <p style="color: var(--rose-pink); font-weight: bold; margin-top: 20px;">كل عام وأنتِ بخير يا ريم... وعيد حب سعيد. ❤️</p>
+                <p style="font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); letter-spacing: 2px;">YOUSEF — FOR REEM</p>
+                
+                <button class="btn" onclick="scrollToSection(9)">افتحي هديتكِ يا ريم ❤️</button>
+            </div>
+        </section>
+
+        <!-- 9: الهدية النهائية -->
+        <section class="section" id="sec-9" style="background-image: url('https://i.postimg.cc/9rkJf810/d87a756e52b54348ae7fa88545313fe9.jpg');">
+            <div class="glass-card">
+                <h2>THE GIFT</h2>
+                <div class="subtitle">إلى ريم... في عيد الحب</div>
+                <p>وصلتِ إلى نهاية الرحلة يا ريم...<br>لكنني أتمنى ألا تكون هذه نهاية الحكاية، بل بداية لذكرى جميلة كلما تذكرتِها ابتسمتِ.</p>
+                <p>لم أرد أن تكون هديتكِ مجرد شيء تفتحينه ثم ينتهي الأمر،<br>أردت أن تعيشي تجربة، وتكتشفي مفاجأة، وتدخلي عالمًا صُنع خصيصًا لكِ.</p>
+                <p>كل نجمة في هذا العالم كانت من أجلكِ،<br>وكل لون اختير بعناية،<br>وكل صفحة كانت خطوة تقرّبكِ من المفاجأة.</p>
+                <p>أتمنى أن تكون أيامكِ جميلة،<br>وأن تجدي في كل يوم سببًا جديدًا للابتسام،<br>وأن تظل أحلامكِ أكبر من السماء التي رأيتها في هذا العالم.</p>
+                <p>شكرًا لأنكِ كنتِ جزءًا من هذه الحكاية.</p>
+                
+                <h2 style="color: var(--rose-pink); font-size: 1.3rem; margin-top: 20px;">HAPPY VALENTINE'S DAY, REEM ❤️</h2>
+                
+                <p style="margin-top: 20px;">With love,<br><span style="font-family: 'Playfair Display'; color: var(--gold); font-size: 1.5rem;">YOUSEF</span></p>
+                
+                <p style="font-size: 0.9rem; color: #aaa; margin-top: 30px; border-top: 1px solid rgba(232, 213, 163, 0.2); padding-top: 15px;">
+                    Some gifts are opened.<br>
+                    Some memories are kept.<br>
+                    And some little worlds are made with love.<br><br>
+                    This one was made for you.
+                </p>
+                
+                <button class="btn" onclick="restartJourney()" style="margin-top: 10px; font-size: 1rem;">إعادة الرحلة من البداية 🔄</button>
+            </div>
+        </section>
+
     </div>
 
     <script>
-        // ==========================================
-        // ضع هنا روابط الصور الجديدة اللي أنت عايزها
-        // ==========================================
-        const backgrounds = [
-            "none", 
-            // استبدل الرابط اللي تحت ده برابط الصورة الجديدة اللي أنت بعتها
-            "url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg')", // صفحة 2
-            "url('https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg')", // صفحة 3
-            "url('https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg')", // صفحة 4
-            "url('https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg')", // صفحة 5
-            "url('https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg')", // صفحة 6
-            "url('https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg')", // صفحة 7
-            "url('https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg')", // صفحة 8
-            "url('https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg')"  // صفحة 9
-        ];
+        // 1. إعدادات السحب والحفظ
+        const container = document.getElementById('scroll-container');
+        const sections = document.querySelectorAll('.section');
+        let currentSectionIndex = 0;
 
-        function nextPage(currentPageNum) {
-            const nextPageNum = currentPageNum + 1;
-            const currentPage = document.getElementById(`page-${currentPageNum}`);
-            const nextPage = document.getElementById(`page-${nextPageNum}`);
+        // حفظ الصفحة عند السحب
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    currentSectionIndex = Array.from(sections).indexOf(entry.target);
+                    localStorage.setItem('reemversePage', currentSectionIndex + 1);
+                } else {
+                    entry.target.classList.remove('active');
+                }
+            });
+        }, { threshold: 0.5 });
 
-            if (!currentPage || !nextPage) return;
+        sections.forEach(section => observer.observe(section));
 
-            currentPage.classList.remove('active');
+        // استرجاع الصفحة المحفوظة
+        window.addEventListener('load', () => {
+            const savedPage = Number(localStorage.getItem('reemversePage'));
+            if (savedPage && savedPage > 1 && savedPage <= sections.length) {
+                setTimeout(() => {
+                    sections[savedPage - 1].scrollIntoView({ behavior: 'instant' });
+                    sections[savedPage - 1].classList.add('active');
+                }, 100);
+            }
+            generateHiddenStars();
+            createHearts();
+        });
 
-            setTimeout(() => {
-                nextPage.classList.add('active');
-                document.getElementById('progress-bar').style.width = `${(nextPageNum / 9) * 100}%`;
-                window.currentPage = nextPageNum;
-                localStorage.setItem('reemversePage', nextPageNum);
-                
-                const glassBox = nextPage.querySelector('.glass-box');
-                if(glassBox) glassBox.scrollTop = 0;
-                
-            }, 500);
-
-            const bg = backgrounds[nextPageNum];
-            if (bg === "none") {
-                document.body.style.backgroundImage = "none";
-                document.body.style.backgroundColor = "#000";
-            } else if (bg) {
-                document.body.style.backgroundImage = bg;
+        // دالة الانتقال بين الصفحات
+        function scrollToSection(index) {
+            if (index <= sections.length) {
+                sections[index - 1].scrollIntoView({ behavior: 'smooth' });
             }
         }
 
-        window.addEventListener('load', () => {
-            const savedPage = Number(localStorage.getItem('reemversePage'));
-            if (savedPage >= 1 && savedPage <= 9) {
-                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-                document.getElementById(`page-${savedPage}`).classList.add('active');
-                document.body.style.backgroundImage = backgrounds[savedPage];
-                document.getElementById('progress-bar').style.width = `${(savedPage / 9) * 100}%`;
-                window.currentPage = savedPage;
-            }
-            generateHiddenStars();
-        });
-
-        function restartGame() {
+        function restartJourney() {
             localStorage.removeItem('reemversePage');
             window.location.reload();
         }
 
-        // الألغاز
+        // 2. التفاعلات (الألغاز)
+        
+        // قصر النجوم
         let runesActivated = 0;
         function activateRune(element) {
             if (!element.classList.contains('active')) {
                 element.classList.add('active');
                 runesActivated++;
                 if (runesActivated === 3) {
-                    document.getElementById('btn-page-2').disabled = false;
+                    document.getElementById('btn-sec-2').disabled = false;
                 }
             }
         }
 
+        // حديقة الذكريات
         function generateHiddenStars() {
             const container = document.getElementById('stars-container');
             if(!container) return;
@@ -512,6 +472,8 @@
                 const star = document.createElement('span');
                 star.className = 'hidden-star';
                 star.innerText = '✨';
+                // توزيع عشوائي بسيط للنجوم داخل الحاوية
+                star.style.margin = `${Math.random() * 20}px`;
                 star.onclick = function() {
                     if (!this.classList.contains('active')) {
                         this.classList.add('active');
@@ -524,34 +486,58 @@
 
         function checkStars() {
             if (document.querySelectorAll('.hidden-star.active').length === 5) {
-                document.getElementById('btn-page-3').disabled = false;
+                document.getElementById('btn-sec-3').disabled = false;
             }
         }
 
+        // بحيرة الأمنيات
         function makeWish(btn, wishName) {
-            document.querySelectorAll('#page-4 .choice-btn').forEach(b => b.style.display = 'none');
+            document.querySelectorAll('#sec-4 .choice-btn').forEach(b => b.style.display = 'none');
             btn.style.display = 'block';
             btn.innerText = `أمنية ${wishName} سُجلت 💎`;
-            document.getElementById('btn-page-4').disabled = false;
+            document.getElementById('btn-sec-4').disabled = false;
         }
 
+        // غرفة الأسرار
         function solveRiddle(btn, isCorrect) {
             if (isCorrect) {
-                document.querySelectorAll('#page-5 .choice-btn').forEach(b => b.style.display = 'none');
+                document.querySelectorAll('#sec-5 .choice-btn').forEach(b => b.style.display = 'none');
                 btn.style.display = 'block';
                 btn.innerText = "إجابة صحيحة! المفتاح بحوزتكِ 🗝️";
-                document.getElementById('btn-page-5').disabled = false;
+                document.getElementById('btn-sec-5').disabled = false;
             } else {
                 btn.innerText = "إجابة خاطئة، فكري تاني";
                 btn.style.background = "red";
             }
         }
 
+        // جزيرة المفاجأة
         function openBox(element) {
-            document.querySelectorAll('#page-6 .rune').forEach(b => b.style.pointerEvents = 'none');
+            document.querySelectorAll('#sec-6 .rune').forEach(b => b.style.pointerEvents = 'none');
             element.innerText = "👑";
             element.classList.add('active');
-            document.getElementById('btn-page-6').disabled = false;
+            document.getElementById('btn-sec-6').disabled = false;
+        }
+
+        // 3. تأثير القلوب المتحركة في الخلفية
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            const heartEmojis = ['❤️', '💜', '💖', '💗'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 5) + 's'; // بين 5 و 8 ثواني
+                heart.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                
+                container.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }, 500); // إنشاء قلب كل نصف ثانية
         }
     </script>
 </body>
