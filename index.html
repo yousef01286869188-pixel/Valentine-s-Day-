@@ -11,8 +11,6 @@
             --royal-violet: #25153C;
             --rose-pink: #F3A6C8;
             --champagne-gold: #E8D5A3;
-            --glass-bg: rgba(16, 13, 32, 0.75);
-            --glass-border: rgba(232, 213, 163, 0.5);
         }
 
         * {
@@ -88,19 +86,24 @@
             pointer-events: all;
         }
 
-        /* الصندوق الزجاجي للنص */
+        /* ==========================================
+           التعديل الأهم: الصندوق الزجاجي الشفاف جداً
+           ========================================== */
         .glass-box {
-            background: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid var(--glass-border);
+            /* شفافية عالية جداً عشان الصورة تبان */
+            background: rgba(16, 13, 32, 0.25); 
+            /* شيلنا الـ blur تماماً */
+            backdrop-filter: blur(2px); 
+            -webkit-backdrop-filter: blur(2px);
+            border: 1px solid rgba(232, 213, 163, 0.4);
             border-radius: 20px;
             width: 100%;
             max-width: 600px;
             padding: 30px 20px;
             margin: auto;
             text-align: center;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            /* ظل خفيف جداً للصندوق */
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
         }
 
         .page.active .glass-box {
@@ -112,24 +115,29 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* النصوص: ضفنا ظل قوي جداً عشان تبان فوق الصورة الواضحة */
         .glass-box h2 {
             font-family: 'Playfair Display', serif;
             color: var(--champagne-gold);
             font-size: clamp(1.5rem, 6vw, 2.2rem);
             margin-bottom: 15px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            /* ظل قوي للنص */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 4px 15px rgba(0,0,0,0.8);
         }
 
         .glass-box p {
-            color: #fff;
+            color: #ffffff;
             font-size: clamp(1rem, 4vw, 1.2rem);
             line-height: 1.8;
             margin-bottom: 25px;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            font-weight: 700;
+            /* ظل قوي للنص */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 4px 10px rgba(0,0,0,0.8);
         }
 
+        /* الأزرار */
         .btn {
-            background: linear-gradient(45deg, var(--royal-violet), var(--rose-pink));
+            background: linear-gradient(45deg, rgba(37, 21, 60, 0.9), rgba(243, 166, 200, 0.9));
             color: #fff;
             border: 2px solid var(--champagne-gold);
             padding: 12px 20px;
@@ -144,6 +152,7 @@
             max-width: 300px;
             min-height: 48px;
             margin: 5px 0;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
         }
 
         .btn:hover:not(:disabled) {
@@ -171,7 +180,7 @@
             font-size: 2.5rem;
             cursor: pointer;
             transition: all 0.3s ease;
-            filter: drop-shadow(0 0 10px transparent);
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); /* ظل للأيقونات */
         }
 
         .rune.active, .hidden-star.active {
@@ -195,11 +204,13 @@
             cursor: pointer;
             font-family: 'Cairo', sans-serif;
             font-size: 1.1rem;
+            font-weight: bold;
             transition: all 0.3s;
             flex: 1;
             min-width: 120px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
-        .choice-btn:hover { background: var(--rose-pink); color: var(--midnight-purple); }
+        .choice-btn:hover { background: var(--rose-pink); color: var(--midnight-purple); text-shadow: none; }
 
         /* تنسيق خاص للنهاية */
         .glow-text {
@@ -209,6 +220,7 @@
             font-weight: bold;
             display: block;
             margin: 15px 0;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
         }
 
         @keyframes glow {
@@ -223,6 +235,7 @@
             margin-top: 20px;
             display: block;
             letter-spacing: 3px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.9);
         }
 
         @media (max-width: 480px) {
@@ -340,7 +353,7 @@
         <div class="glass-box">
             <h2>THE GIFT</h2>
             <p>ريم... دي هديتك، عملتها مخصوص عشانك.</p>
-            <h2 style="color: var(--rose-pink); font-size: 1.8rem;">Happy Valentine's Day ❤️</h2>
+            <h2 style="color: var(--rose-pink); font-size: 1.8rem; text-shadow: 0 2px 5px rgba(0,0,0,0.9);">Happy Valentine's Day ❤️</h2>
             <p style="margin-top: 20px; font-size: 1rem;">OUR STORY IS STILL BEING WRITTEN. ❤️</p>
             <span class="signature">REEMVERSE 2026</span>
             <br><br>
@@ -349,7 +362,6 @@
     </div>
 
     <script>
-        // روابط الصور (اتأكد إنها شغالة)
         const backgrounds = [
             "none", 
             "url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg')",
@@ -362,7 +374,6 @@
             "url('https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg')"
         ];
 
-        // 1. دالة الانتقال المحدثة (من الدليل الخاص بك)
         function nextPage(currentPageNum) {
             const nextPageNum = currentPageNum + 1;
             const currentPage = document.getElementById(`page-${currentPageNum}`);
@@ -388,7 +399,6 @@
             }
         }
 
-        // 2. حفظ التقدم عند التحميل
         window.addEventListener('load', () => {
             const savedPage = Number(localStorage.getItem('reemversePage'));
             if (savedPage >= 1 && savedPage <= 9) {
@@ -398,20 +408,15 @@
                 document.getElementById('progress-bar').style.width = `${(savedPage / 9) * 100}%`;
                 window.currentPage = savedPage;
             }
-            generateHiddenStars(); // توليد النجوم للمرحلة 3
+            generateHiddenStars();
         });
 
-        // 3. إعادة الرحلة
         function restartGame() {
             localStorage.removeItem('reemversePage');
             window.location.reload();
         }
 
-        // ==========================================
-        // الألغاز والتفاعل (المرحلة 7 من الدليل)
-        // ==========================================
-
-        // المرحلة 2: الرموز
+        // --- التفاعلات ---
         let runesActivated = 0;
         function activateRune(element) {
             if (!element.classList.contains('active')) {
@@ -425,7 +430,6 @@
             }
         }
 
-        // المرحلة 3: النجوم المخفية
         function generateHiddenStars() {
             const container = document.getElementById('stars-container');
             if(!container) return;
@@ -452,7 +456,6 @@
             }
         }
 
-        // المرحلة 4: الأمنيات
         function makeWish(btn, pageNum) {
             document.querySelectorAll('#page-4 .choice-btn').forEach(b => b.style.display = 'none');
             document.getElementById('btn-page-4').disabled = false;
@@ -460,7 +463,6 @@
             btn.innerText = "لقد حصلتِ على البلورة 💎";
         }
 
-        // المرحلة 5: اللغز
         function solveRiddle(btn, isCorrect) {
             if (isCorrect) {
                 document.querySelectorAll('#page-5 .choice-btn').forEach(b => b.style.display = 'none');
@@ -473,7 +475,6 @@
             }
         }
 
-        // المرحلة 6: الصناديق
         function openBox(element, pageNum) {
             document.querySelectorAll('#page-6 .rune').forEach(b => b.style.pointerEvents = 'none');
             element.innerText = "👑";
