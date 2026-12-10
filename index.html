@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>REEMVERSE | A World Made For Reem</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
     <style>
@@ -11,7 +11,7 @@
             --royal-violet: #25153C;
             --rose-pink: #F3A6C8;
             --champagne-gold: #E8D5A3;
-            --glass-bg: rgba(16, 13, 32, 0.7);
+            --glass-bg: rgba(16, 13, 32, 0.75);
             --glass-border: rgba(232, 213, 163, 0.5);
         }
 
@@ -20,18 +20,23 @@
             padding: 0;
             box-sizing: border-box;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow: hidden;
         }
 
         body {
             background-color: var(--midnight-purple);
             color: #fff;
             font-family: 'Cairo', sans-serif;
-            overflow: hidden;
-            height: 100vh;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            transition: background-image 1s ease-in-out;
+            transition: background-color 1s ease, background-image 1s ease-in-out;
         }
 
         /* تأثير النجوم */
@@ -55,11 +60,11 @@
         .progress-bar {
             position: fixed;
             top: 0; left: 0;
-            height: 5px;
+            height: 4px;
             background: linear-gradient(90deg, var(--rose-pink), var(--champagne-gold));
             width: 0%;
             z-index: 100;
-            transition: width 0.5s ease;
+            transition: width 0.8s ease;
             box-shadow: 0 0 10px var(--champagne-gold);
         }
 
@@ -70,10 +75,11 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 20px 15px;
+            overflow-y: auto;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 1s ease;
+            transition: opacity 0.8s ease;
             z-index: 10;
         }
 
@@ -89,32 +95,36 @@
             -webkit-backdrop-filter: blur(15px);
             border: 1px solid var(--glass-border);
             border-radius: 20px;
-            padding: 40px 30px;
-            max-width: 600px;
             width: 100%;
+            max-width: 600px;
+            padding: 30px 20px;
+            margin: auto;
             text-align: center;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
-            transform: translateY(20px);
-            transition: transform 0.5s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
         }
 
         .page.active .glass-box {
-            transform: translateY(0);
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .glass-box h2 {
             font-family: 'Playfair Display', serif;
             color: var(--champagne-gold);
-            font-size: 2.2rem;
+            font-size: clamp(1.5rem, 6vw, 2.2rem);
             margin-bottom: 15px;
             text-shadow: 0 2px 10px rgba(0,0,0,0.8);
         }
 
         .glass-box p {
             color: #fff;
-            font-size: 1.2rem;
+            font-size: clamp(1rem, 4vw, 1.2rem);
             line-height: 1.8;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             text-shadow: 0 2px 5px rgba(0,0,0,0.8);
         }
 
@@ -122,27 +132,79 @@
             background: linear-gradient(45deg, var(--royal-violet), var(--rose-pink));
             color: #fff;
             border: 2px solid var(--champagne-gold);
-            padding: 12px 40px;
+            padding: 12px 20px;
             border-radius: 30px;
             font-family: 'Cairo', sans-serif;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 0 20px rgba(243, 166, 200, 0.5);
             width: 100%;
             max-width: 300px;
+            min-height: 48px;
+            margin: 5px 0;
         }
 
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             transform: scale(1.05);
             box-shadow: 0 0 35px var(--rose-pink);
         }
 
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        /* تأثيرات وتنسيقات الألغاز */
+        .interactive-area {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            min-height: 80px;
+        }
+
+        .rune, .hidden-star {
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 10px transparent);
+        }
+
+        .rune.active, .hidden-star.active {
+            filter: drop-shadow(0 0 20px var(--rose-pink));
+            transform: scale(1.2);
+        }
+
+        .hidden-star {
+            opacity: 0.3;
+        }
+        .hidden-star.active {
+            opacity: 1;
+        }
+
+        .choice-btn {
+            background: rgba(37, 21, 60, 0.8);
+            border: 1px solid var(--rose-pink);
+            color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        .choice-btn:hover { background: var(--rose-pink); color: var(--midnight-purple); }
+
         /* تنسيق خاص للنهاية */
         .glow-text {
             animation: glow 2s ease-in-out infinite alternate;
-            font-size: 2.5rem;
+            font-size: clamp(2rem, 8vw, 2.5rem);
             color: var(--rose-pink);
             font-weight: bold;
             display: block;
@@ -163,8 +225,10 @@
             letter-spacing: 3px;
         }
 
-        /* شاشة سوداء للمرحلة الأولى */
-        .dark-bg { background-color: #000; }
+        @media (max-width: 480px) {
+            .page { padding: 15px; }
+            .glass-box { padding: 25px 16px; }
+        }
     </style>
 </head>
 <body class="dark-bg">
@@ -172,7 +236,7 @@
     <div class="progress-bar" id="progress-bar"></div>
     <div id="particles"></div>
 
-    <!-- الصفحة 1: البداية -->
+    <!-- 1: البداية -->
     <div class="page active" id="page-1">
         <div class="glass-box">
             <h2>THE AWAKENING</h2>
@@ -182,61 +246,83 @@
         </div>
     </div>
 
-    <!-- الصفحة 2: قصر النجوم -->
+    <!-- 2: قصر النجوم -->
     <div class="page" id="page-2">
         <div class="glass-box">
-            <h2>قصر النجوم — STAR PALACE</h2>
-            <p>مرحبًا بكِ في أول عوالمكِ...<br>لكن هذا القصر يخفي سرًا.<br>اكتشفي الرموز المضيئة لفتح الباب.</p>
-            <button class="btn" onclick="nextPage(2)">تفعيل الرموز</button>
+            <h2>قصر النجوم</h2>
+            <p>مرحبًا بكِ في أول عوالمكِ...<br>لكن هذا القصر يخفي سرًا.<br>المسي الرموز المضيئة لتفعيلها.</p>
+            <div class="interactive-area" id="runes-container">
+                <span class="rune" onclick="activateRune(this)">🔮</span>
+                <span class="rune" onclick="activateRune(this)">⭐</span>
+                <span class="rune" onclick="activateRune(this)">🌟</span>
+            </div>
+            <button class="btn" id="btn-page-2" onclick="nextPage(2)" disabled>تفعيل الرموز</button>
         </div>
     </div>
 
-    <!-- الصفحة 3: حديقة الذكريات -->
+    <!-- 3: حديقة الذكريات -->
     <div class="page" id="page-3">
         <div class="glass-box">
-            <h2>حديقة الذكريات — MEMORIES GARDEN</h2>
+            <h2>حديقة الذكريات</h2>
             <p>بعض الأشياء الجميلة لا نكتشفها من النظرة الأولى...<br>ابحثي جيدًا عن النجوم الخمسة المخفية.</p>
-            <button class="btn" onclick="nextPage(3)">البحث عن النجوم</button>
+            <div class="interactive-area" id="stars-container">
+                <!-- النجوم هتتولد هنا بالجافاسكريبت -->
+            </div>
+            <button class="btn" id="btn-page-3" onclick="nextPage(3)" disabled>متابعة</button>
         </div>
     </div>
 
-    <!-- الصفحة 4: بحيرة الأمنيات -->
+    <!-- 4: بحيرة الأمنيات -->
     <div class="page" id="page-4">
         <div class="glass-box">
-            <h2>بحيرة الأمنيات — WISHES LAKE</h2>
-            <p>كل أمنية تحتاج إلى من يؤمن بها.<br>تأملي النجوم الساقطة على البحيرة لتكشف لكِ سرها.</p>
-            <button class="btn" onclick="nextPage(4)">جمع البلورة</button>
+            <h2>بحيرة الأمنيات</h2>
+            <p>كل أمنية تحتاج إلى من يؤمن بها.<br>اختاري نجمة لتكشف لكِ سرها.</p>
+            <div class="interactive-area">
+                <button class="choice-btn" onclick="makeWish(this, 4)">نجمة الأمل</button>
+                <button class="choice-btn" onclick="makeWish(this, 4)">نجمة الحب</button>
+                <button class="choice-btn" onclick="makeWish(this, 4)">نجمة السلام</button>
+            </div>
+            <button class="btn" id="btn-page-4" onclick="nextPage(4)" disabled>متابعة</button>
         </div>
     </div>
 
-    <!-- الصفحة 5: غرفة الأسرار -->
+    <!-- 5: غرفة الأسرار -->
     <div class="page" id="page-5">
         <div class="glass-box">
-            <h2>غرفة الأسرار — SECRET CHAMBER</h2>
-            <p>اقتربتِ من معرفة السر...<br>حلي الألغاز الثلاثة لفتح الأبواب الملكية.</p>
-            <button class="btn" onclick="nextPage(5)">حل اللغز</button>
+            <h2>غرفة الأسرار</h2>
+            <p>اقتربتِ من معرفة السر...<br>من هو الشخص الذي صنع هذا العالم من أجلكِ؟</p>
+            <div class="interactive-area">
+                <button class="choice-btn" onclick="solveRiddle(this, false)">شخص غريب</button>
+                <button class="choice-btn" onclick="solveRiddle(this, true)">يوسف</button>
+            </div>
+            <button class="btn" id="btn-page-5" onclick="nextPage(5)" disabled>متابعة</button>
         </div>
     </div>
 
-    <!-- الصفحة 6: جزيرة المفاجأة -->
+    <!-- 6: جزيرة المفاجأة -->
     <div class="page" id="page-6">
         <div class="glass-box">
-            <h2>جزيرة المفاجأة — SURPRISE ISLAND</h2>
-            <p>وصلتِ إلى المكان الذي ينتظركِ فيه آخر أسرار الرحلة.<br>اختاري الصندوق الذي يناديكِ.</p>
-            <button class="btn" onclick="nextPage(6)">فتح الصندوق</button>
+            <h2>جزيرة المفاجأة</h2>
+            <p>وصلتِ إلى المكان الذي ينتظركِ فيه آخر أسرار الرحلة.<br>اختاري صندوقاً واحداً.</p>
+            <div class="interactive-area">
+                <span class="rune" onclick="openBox(this, 6)">🎁</span>
+                <span class="rune" onclick="openBox(this, 6)">📦</span>
+                <span class="rune" onclick="openBox(this, 6)">🎁</span>
+            </div>
+            <button class="btn" id="btn-page-6" onclick="nextPage(6)" disabled>متابعة</button>
         </div>
     </div>
 
-    <!-- الصفحة 7: العالم السحري -->
+    <!-- 7: العالم السحري -->
     <div class="page" id="page-7">
         <div class="glass-box">
-            <h2>العالم السحري — MAGIC WORLD</h2>
-            <p>أكبر منطقة في REEMVERSE.<br>استخدمي المفتاح الذهبي للوصول إلى البوابة النهائية.</p>
-            <button class="btn" onclick="nextPage(7)">استخدام المفتاح</button>
+            <h2>العالم السحري</h2>
+            <p>أكبر منطقة في REEMVERSE.<br>لقد جمعتِ كل العناصر، أصبحتِ جاهزة للبوابة النهائية.</p>
+            <button class="btn" onclick="nextPage(7)">الاقتراب من البوابة</button>
         </div>
     </div>
 
-    <!-- الصفحة 8: كشف الحقيقة -->
+    <!-- 8: كشف الحقيقة -->
     <div class="page" id="page-8">
         <div class="glass-box">
             <h2>THE REVELATION</h2>
@@ -249,7 +335,7 @@
         </div>
     </div>
 
-    <!-- الصفحة 9: الهدية النهائية -->
+    <!-- 9: الهدية النهائية -->
     <div class="page" id="page-9">
         <div class="glass-box">
             <h2>THE GIFT</h2>
@@ -257,46 +343,142 @@
             <h2 style="color: var(--rose-pink); font-size: 1.8rem;">Happy Valentine's Day ❤️</h2>
             <p style="margin-top: 20px; font-size: 1rem;">OUR STORY IS STILL BEING WRITTEN. ❤️</p>
             <span class="signature">REEMVERSE 2026</span>
+            <br><br>
+            <button class="btn" onclick="restartGame()">إعادة الرحلة من البداية</button>
         </div>
     </div>
 
     <script>
-        // روابط الصور الخاصة بك (بالترتيب)
+        // روابط الصور (اتأكد إنها شغالة)
         const backgrounds = [
-            "none", // صفحة 1 (سوداء)
-            "url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg')", // قصر النجوم
-            "url('https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg')", // حديقة الذكريات
-            "url('https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg')", // بحيرة الأمنيات
-            "url('https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg')", // غرفة الأسرار
-            "url('https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg')", // جزيرة المفاجأة
-            "url('https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg')", // العالم السحري
-            "url('https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg')", // البوابة
-            "url('https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg')"  // الهدية النهائية (الخاتم)
+            "none", 
+            "url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg')",
+            "url('https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg')",
+            "url('https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg')",
+            "url('https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg')",
+            "url('https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg')",
+            "url('https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg')",
+            "url('https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg')",
+            "url('https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg')"
         ];
 
+        // 1. دالة الانتقال المحدثة (من الدليل الخاص بك)
         function nextPage(currentPageNum) {
-            // إخفاء الصفحة الحالية
-            const currentPage = document.getElementById(`page-${currentPageNum}`);
-            if (currentPage) currentPage.classList.remove('active');
-
-            // إظهار الصفحة التالية
             const nextPageNum = currentPageNum + 1;
+            const currentPage = document.getElementById(`page-${currentPageNum}`);
             const nextPage = document.getElementById(`page-${nextPageNum}`);
-            if (nextPage) nextPage.classList.add('active');
 
-            // تغيير الخلفية
-            if (backgrounds[nextPageNum]) {
-                if (backgrounds[nextPageNum] === "none") {
-                    document.body.style.backgroundImage = "none";
-                    document.body.style.backgroundColor = "#000";
-                } else {
-                    document.body.style.backgroundImage = backgrounds[nextPageNum];
+            if (!currentPage || !nextPage) return;
+
+            currentPage.classList.remove('active');
+
+            setTimeout(() => {
+                nextPage.classList.add('active');
+                document.getElementById('progress-bar').style.width = `${(nextPageNum / 9) * 100}%`;
+                window.currentPage = nextPageNum;
+                localStorage.setItem('reemversePage', nextPageNum);
+            }, 500);
+
+            const bg = backgrounds[nextPageNum];
+            if (bg === "none") {
+                document.body.style.backgroundImage = "none";
+                document.body.style.backgroundColor = "#000";
+            } else if (bg) {
+                document.body.style.backgroundImage = bg;
+            }
+        }
+
+        // 2. حفظ التقدم عند التحميل
+        window.addEventListener('load', () => {
+            const savedPage = Number(localStorage.getItem('reemversePage'));
+            if (savedPage >= 1 && savedPage <= 9) {
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(`page-${savedPage}`).classList.add('active');
+                document.body.style.backgroundImage = backgrounds[savedPage];
+                document.getElementById('progress-bar').style.width = `${(savedPage / 9) * 100}%`;
+                window.currentPage = savedPage;
+            }
+            generateHiddenStars(); // توليد النجوم للمرحلة 3
+        });
+
+        // 3. إعادة الرحلة
+        function restartGame() {
+            localStorage.removeItem('reemversePage');
+            window.location.reload();
+        }
+
+        // ==========================================
+        // الألغاز والتفاعل (المرحلة 7 من الدليل)
+        // ==========================================
+
+        // المرحلة 2: الرموز
+        let runesActivated = 0;
+        function activateRune(element) {
+            if (!element.classList.contains('active')) {
+                element.classList.add('active');
+                runesActivated++;
+                if (runesActivated === 3) {
+                    const btn = document.getElementById('btn-page-2');
+                    btn.disabled = false;
+                    btn.innerText = "متابعة الرحلة";
                 }
             }
+        }
 
-            // تحديث شريط التقدم
-            const progress = (nextPageNum / 9) * 100;
-            document.getElementById('progress-bar').style.width = `${progress}%`;
+        // المرحلة 3: النجوم المخفية
+        function generateHiddenStars() {
+            const container = document.getElementById('stars-container');
+            if(!container) return;
+            for (let i = 0; i < 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'hidden-star';
+                star.innerText = '✨';
+                star.onclick = function() {
+                    if (!this.classList.contains('active')) {
+                        this.classList.add('active');
+                        checkStars();
+                    }
+                };
+                container.appendChild(star);
+            }
+        }
+
+        function checkStars() {
+            const activeStars = document.querySelectorAll('.hidden-star.active').length;
+            if (activeStars === 5) {
+                const btn = document.getElementById('btn-page-3');
+                btn.disabled = false;
+                btn.innerText = "متابعة الرحلة";
+            }
+        }
+
+        // المرحلة 4: الأمنيات
+        function makeWish(btn, pageNum) {
+            document.querySelectorAll('#page-4 .choice-btn').forEach(b => b.style.display = 'none');
+            document.getElementById('btn-page-4').disabled = false;
+            btn.style.display = 'block';
+            btn.innerText = "لقد حصلتِ على البلورة 💎";
+        }
+
+        // المرحلة 5: اللغز
+        function solveRiddle(btn, isCorrect) {
+            if (isCorrect) {
+                document.querySelectorAll('#page-5 .choice-btn').forEach(b => b.style.display = 'none');
+                document.getElementById('btn-page-5').disabled = false;
+                btn.style.display = 'block';
+                btn.innerText = "إجابة صحيحة! لقد فتحت المفتاح 🗝️";
+            } else {
+                btn.innerText = "إجابة خاطئة، حاولي مرة أخرى";
+                btn.style.background = "red";
+            }
+        }
+
+        // المرحلة 6: الصناديق
+        function openBox(element, pageNum) {
+            document.querySelectorAll('#page-6 .rune').forEach(b => b.style.pointerEvents = 'none');
+            element.innerText = "👑";
+            element.classList.add('active');
+            document.getElementById('btn-page-6').disabled = false;
         }
     </script>
 </body>
