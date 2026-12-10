@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REEMVERSE | عالم ريم السري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --midnight-purple: #100D20;
+            --royal-violet: #25153C;
+            --rose-pink: #F3A6C8;
+            --champagne-gold: #E8D5A3;
+            --glass-bg: rgba(16, 13, 32, 0.7);
+            --glass-border: rgba(232, 213, 163, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--midnight-purple);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 1.5s ease-in-out;
+            /* صورة البداية (قصر النجوم) */
+            background-image: url('https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg');
+        }
+
+        /* طبقة تعتيم عشان الكلام يبان */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(16,13,32,0.3) 0%, rgba(16,13,32,0.9) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* تأثير النجوم */
+        #particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background-image: radial-gradient(var(--champagne-gold) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+            animation: drift 20s linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-50px); }
+        }
+
+        /* واجهة المستخدم الزجاجية */
+        .ui-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--champagne-gold);
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(232, 213, 163, 0.5);
+        }
+
+        .header p {
+            color: var(--rose-pink);
+            font-size: 1.1rem;
+        }
+
+        /* شريط التقدم والعناصر */
+        .inventory {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .item-slot {
+            width: 45px;
+            height: 45px;
+            border: 2px dashed var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            background: rgba(16, 13, 32, 0.5);
+            transition: all 0.5s ease;
+            filter: grayscale(1);
+            opacity: 0.6;
+        }
+
+        .item-slot.collected {
+            border: 2px solid var(--champagne-gold);
+            box-shadow: 0 0 15px var(--champagne-gold);
+            background: var(--royal-violet);
+            filter: grayscale(0);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* خريطة العوالم */
+        .map-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .world-node {
+            width: 110px;
+            height: 110px;
+            border-radius: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .world-node:hover:not(.locked) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 25px var(--rose-pink);
+            border-color: var(--rose-pink);
+        }
+
+        .world-node.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .world-node span {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--champagne-gold);
+            margin-top: 8px;
+        }
+
+        .world-node .icon {
+            font-size: 2rem;
+        }
+
+        /* المودال (النوافذ المنبثقة) */
+        .modal {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(16, 13, 32, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(37, 21, 60, 0.95), rgba(16, 13, 32, 0.95));
+            border: 2px solid var(--champagne-gold);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(243, 166, 200, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h2 {
+            color: var(--rose-pink);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(243, 166, 200, 0.5);
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+        }
+
+        .signature {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            color: var(--champagne-gold);
+            font-size: 1.6rem;
+            font-style: italic;
+            margin-top: 25px;
+            letter-spacing: 2px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--royal-violet), var(--rose-pink));
+            color: #fff;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(243, 166, 200, 0.4);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--rose-pink);
+        }
+
+        .glow-text {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px var(--rose-pink), 0 0 20px var(--rose-pink); }
+            to { text-shadow: 0 0 10px #fff, 0 0 20px var(--rose-pink), 0 0 30px var(--rose-pink), 0 0 40px var(--rose-pink); }
+        }
+
+        /* استجابة الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .header p { font-size: 0.9rem; }
+            .world-node { width: 85px; height: 85px; gap: 5px;}
+            .world-node .icon { font-size: 1.4rem; }
+            .world-node span { font-size: 0.65rem; }
+            .modal-content { padding: 25px 15px; }
+            .item-slot { width: 35px; height: 35px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div id="particles"></div>
+
+    <div class="ui-container">
+        <!-- الهيدر -->
+        <div class="header">
+            <h1 class="glow-text">REEMVERSE</h1>
+            <p>A Secret World Made for Reem</p>
+            <div class="inventory">
+                <div class="item-slot" id="slot-star" title="شظية النجم">⭐</div>
+                <div class="item-slot" id="slot-rose" title="وردة الذكريات">🌹</div>
+                <div class="item-slot" id="slot-crystal" title="بلورة الأمنيات">💎</div>
+                <div class="item-slot" id="slot-key" title="مفتاح الأسرار">🗝️</div>
+                <div class="item-slot" id="slot-chest" title="صندوق المفاجأة">🎁</div>
+                <div class="item-slot" id="slot-crown" title="تاج السحر">👑</div>
+            </div>
+        </div>
+
+        <!-- خريطة العوالم -->
+        <div class="map-container" id="map">
+            <!-- سيتم توليد العوالم هنا -->
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 10px; color: var(--champagne-gold); font-size: 0.9rem; text-shadow: 1px 1px 2px #000;">
+            صُنع بحب بواسطة يوسف ❤️
+        </div>
+    </div>
+
+    <!-- النوافذ المنبثقة -->
+    <div class="modal" id="game-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">عنوان</h2>
+            <p id="modal-desc">وصف</p>
+            <button class="btn" id="modal-btn">متابعة الرحلة</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. إعدادات العوالم وربط روابط الصور الخاصة بك
+        const worlds = [
+            { 
+                id: 'palace', name: 'قصر النجوم', icon: '🏰', unlocked: true, requires: null, item: 'star', 
+                bg: 'https://i.postimg.cc/GHtXdwP8/04dccc1ff9826e0d656bfd5a41cf2da2.jpg' 
+            },
+            { 
+                id: 'garden', name: 'حديقة الذكريات', icon: '🌸', unlocked: false, requires: 'star', item: 'rose', 
+                bg: 'https://i.postimg.cc/Ln5x2KkK/22b4fcd1bb7160d23b69629b5ab092d8.jpg' 
+            },
+            { 
+                id: 'lake', name: 'بحيرة الأمنيات', icon: '🌊', unlocked: false, requires: 'rose', item: 'crystal', 
+                bg: 'https://i.postimg.cc/xcZtdxg5/6023a94f86d7ee79b3c7351150600064.jpg' 
+            },
+            { 
+                id: 'chamber', name: 'غرفة الأسرار', icon: '🔮', unlocked: false, requires: 'crystal', item: 'key', 
+                bg: 'https://i.postimg.cc/mPFV1Y6K/6108d8c02ea323072cdd1ba69bc7e814.jpg' 
+            },
+            { 
+                id: 'island', name: 'جزيرة المفاجأة', icon: '🏝️', unlocked: false, requires: 'key', item: 'chest', 
+                bg: 'https://i.postimg.cc/Whz5TLm2/846b223fc940ecdace99a334610d14b4.jpg' 
+            },
+            { 
+                id: 'magic', name: 'العالم السحري', icon: '🌌', unlocked: false, requires: 'chest', item: 'crown', 
+                bg: 'https://i.postimg.cc/TpsCP7QD/a11e274755c0a04bfe9a77424b0ff918.jpg' 
+            },
+            { 
+                id: 'final', name: 'البوابة النهائية', icon: '✨', unlocked: false, requires: 'crown', item: null, 
+                bg: 'https://i.postimg.cc/87rwfRnd/b2b0b003fa594e5a557b7577fbc15458.jpg' 
+            }
+        ];
+
+        // صورة المشهد النهائي (الهدية)
+        const finalGiftBg = 'https://i.postimg.cc/BXbm49TR/c7ea428743afe115412dd8db5edc02f9.jpg';
+        // صورة إضافية (لو حبيت تستخدمها في شاشة النهاية)
+        const extraBg = 'https://i.postimg.cc/9rkJf810/d87a756e52b54348ae7fa88545313fe9.jpg';
+
+        // حالة اللاعب
+        let gameState = {
+            inventory: [],
+            unlockedWorlds: ['palace']
+        };
+
+        // تحميل الحفظ السابق
+        function loadGame() {
+            const saved = localStorage.getItem('reemverse_save_v2');
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+            renderMap();
+            updateInventory();
+        }
+
+        // حفظ اللعبة
+        function saveGame() {
+            localStorage.setItem('reemverse_save_v2', JSON.stringify(gameState));
+        }
+
+        // رسم الخريطة
+        function renderMap() {
+            const mapContainer = document.getElementById('map');
+            mapContainer.innerHTML = '';
+
+            worlds.forEach(world => {
+                const isUnlocked = gameState.unlockedWorlds.includes(world.id);
+                const node = document.createElement('div');
+                node.className = `world-node ${isUnlocked ? '' : 'locked'}`;
+                node.innerHTML = `
+                    <div class="icon">${world.icon}</div>
+                    <span>${world.name}</span>
+                `;
+                
+                node.onclick = () => enterWorld(world, isUnlocked);
+                mapContainer.appendChild(node);
+            });
+        }
+
+        // الدخول للعالم
+        function enterWorld(world, isUnlocked) {
+            if (!isUnlocked) {
+                showModal('الطريق مغلق', 'هذا العالم مقفل حالياً. تحتاج للعثور على العنصر السحري في العالم السابق لفتحه.', 'حسناً');
+                return;
+            }
+
+            // تغيير الخلفية
+            document.body.style.backgroundImage = `url('${world.bg}')`;
+
+            if (world.id === 'final') {
+                checkFinalGate();
+                return;
+            }
+
+            // البحث عن العنصر
+            if (!gameState.inventory.includes(world.item)) {
+                setTimeout(() => {
+                    collectItem(world);
+                }, 800);
+            } else {
+                showModal(world.name, `أنت الآن في ${world.name}. لقد جمعت العنصر هنا بالفعل، المكان يبدو ساحراً دائماً.`, 'متابعة');
+            }
+        }
+
+        // جمع العنصر وفتح العالم التالي
+        function collectItem(world) {
+            gameState.inventory.push(world.item);
+            
+            const currentIndex = worlds.findIndex(w => w.id === world.id);
+            if (currentIndex < worlds.length - 1) {
+                const nextWorld = worlds[currentIndex + 1];
+                if (!gameState.unlockedWorlds.includes(nextWorld.id)) {
+                    gameState.unlockedWorlds.push(nextWorld.id);
+                }
+            }
+
+            saveGame();
+            updateInventory();
+            renderMap();
+
+            const itemNames = { star: 'شظية النجم', rose: 'وردة الذكريات', crystal: 'بلورة الأمنيات', key: 'مفتاح الأسرار', chest: 'صندوق المفاجأة', crown: 'تاج السحر' };
+            showModal('لقد وجدت شيئاً!', `لقد حصلت على [${itemNames[world.item]}]. لقد تم فتح عالم جديد في الخريطة.`, 'رائع!');
+        }
+
+        // تحديث الحقيبة
+        function updateInventory() {
+            const items = ['star', 'rose', 'crystal', 'key', 'chest', 'crown'];
+            items.forEach(item => {
+                const slot = document.getElementById(`slot-${item}`);
+                if (slot) {
+                    if (gameState.inventory.includes(item)) {
+                        slot.classList.add('collected');
+                    } else {
+                        slot.classList.remove('collected');
+                    }
+                }
+            });
+        }
+
+        // البوابة النهائية
+        function checkFinalGate() {
+            if (gameState.inventory.length === 6) {
+                // تغيير الخلفية لصورة الهدية النهائية
+                document.body.style.backgroundImage = `url('${finalGiftBg}')`;
+                
+                showModal(
+                    'البوابة النهائية', 
+                    `مرحبًا يا ريم ❤️<br><br>
+                    كل الأماكن اللي شفتيها، وكل التفاصيل اللي اتعملت مخصوص، وكل الأسرار اللي اكتشفتيها...<br><br>
+                    كان وراها شخص واحد.<br><br>
+                    أنا يوسف...<br><br>
+                    وكنت عايز أعملك عالم تكوني فيه بطلة الحكاية. ❤️<br><br>
+                    <span class="signature">YOUSEF — FOR REEM</span>`, 
+                    'شكراً يوسف 💜',
+                    true
+                );
+            } else {
+                showModal('البوابة النهائية', 'البوابة لا تزال مغلقة. تحتاج إلى جمع جميع العناصر السحرية الستة لتتمكن من الدخول.', 'سأبحث عنها');
+            }
+        }
+
+        // إدارة النوافذ المنبثقة
+        function showModal(title, desc, btnText, isFinal = false) {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-desc').innerHTML = desc;
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnText;
+            
+            if (isFinal) {
+                btn.onclick = () => {
+                    // تأثير سينمائي للنهاية
+                    document.getElementById('game-modal').classList.remove('active');
+                    document.body.innerHTML = `
+                        <div style="display:flex; justify-content:center; align-items:center; height:100vh; background:url('${finalGiftBg}') center/cover; flex-direction:column; text-align:center; padding:20px; position:relative;">
+                            <div style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(16,13,32,0.85); z-index:1;"></div>
+                            <div style="position:relative; z-index:2;">
+                                <h1 class="glow-text" style="font-family:'Playfair Display', serif; color:var(--champagne-gold); font-size:3.5rem; margin-bottom:20px;">REEMVERSE</h1>
+                                <p style="color:var(--rose-pink); font-size:1.5rem; margin-bottom:40px; letter-spacing:2px;">A World Made For Reem</p>
+                                <p style="color:#fff; font-size:2.5rem; margin-bottom:20px;">Happy Valentine's Day ❤️</p>
+                                <p style="color:var(--champagne-gold); font-size:1.5rem; margin-top:20px; font-family:'Playfair Display', serif; letter-spacing:4px;">YOUSEF — FOR REEM</p>
+                                <div style="margin-top:50px; font-size:3rem; animation: heartbeat 1.5s infinite;">💜</div>
+                            </div>
+                        </div>
+                        <style>
+                            @keyframes heartbeat {
+                                0% { transform: scale(1); }
+                                15% { transform: scale(1.2); }
+                                30% { transform: scale(1); }
+                                45% { transform: scale(1.2); }
+                                60% { transform: scale(1); }
+                            }
+                        </style>
+                    `;
+                };
+            } else {
+                btn.onclick = () => {
+                    document.getElementById('game-modal').classList.remove('active');
+                };
+            }
+            
+            document.getElementById('game-modal').classList.add('active');
+        }
+
+        // بدء اللعبة
+        loadGame();
+
+    </script>
+</body>
+</html>
